@@ -18,7 +18,7 @@
 
 ## What it does
 
-Bangladesh experiences catastrophic monsoon floods every year — the 2022 Sylhet event, the worst in 120 years, submerged 4 million people with only hours of warning. Flood Sentinel fuses live river gauge readings scraped from the Bangladesh FFWC, hourly rainfall from Open-Meteo (NASA IMERG-backed), and 7-day GFS model forecasts into a Gemini 2.5 Flash Lite reasoning engine that issues 72-hour risk predictions at the upazila level — 20× more granular than existing government warnings. When risk hits CRITICAL, the system automatically creates a GitLab incident, dispatches Bengali-language SMS and WhatsApp alerts via Twilio, and plays a Bengali voice announcement via ElevenLabs — all within seconds of the prediction completing.
+Bangladesh experiences catastrophic monsoon floods every year — the 2022 Sylhet event, the worst in 120 years, submerged 4 million people with only hours of warning. Flood Sentinel fuses live river gauge readings scraped from the Bangladesh FFWC, hourly rainfall from Open-Meteo (NASA IMERG-backed), and 7-day GFS model forecasts into a Gemini 2.5 Flash Lite reasoning engine that issues 72-hour risk predictions at the upazila level — 20× more granular than existing government warnings. When risk hits CRITICAL, the system automatically creates a GitLab incident and dispatches Bengali-language SMS and WhatsApp alerts via Twilio — all within seconds of the prediction completing.
 
 ## Architecture
 
@@ -52,8 +52,8 @@ Bangladesh experiences catastrophic monsoon floods every year — the 2022 Sylhe
         │  Arize OTel │               │    Alert Dispatch     │
         │  OpenInf.   │               │  GitLab incidents     │
         │  spans →    │               │  Twilio SMS / WA      │
-        │  Phoenix    │               │  ElevenLabs voice     │
-        └─────────────┘               └───────────────────────┘
+        │  Phoenix    │               └───────────────────────┘
+        └─────────────┘
                             │
                             ▼
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -73,7 +73,6 @@ Bangladesh experiences catastrophic monsoon floods every year — the 2022 Sylhe
 | BWDB / FFWC scraper | ✅ Live | Real HTML scrape of `ffwc.gov.bd` |
 | Open-Meteo (rainfall + GFS) | ✅ Live | Free public API, no key required |
 | GitLab incidents | ✅ Live | Real `/api/v4/projects/:id/issues` calls for CRITICAL events |
-| ElevenLabs (Bengali voice) | ✅ Live | Bengali TTS via server-side proxy (`/api/voice/synthesize`) |
 | Fivetran MCP | ✅ Live | Custom MCP endpoint at `/api/mcp/fivetran`; graceful fallback if unconfigured |
 | Arize Phoenix OTel | ⚠️ Configured | OTLP exporter wired to `otlp.arize.com`; requires `ARIZE_API_KEY` + `ARIZE_SPACE_ID` in Vercel env |
 | Twilio SMS / WhatsApp | ⚠️ Sandboxed | Real `client.messages.create()` calls; Twilio trial blocks Bangladesh (+880) delivery |
@@ -85,7 +84,6 @@ Bangladesh experiences catastrophic monsoon floods every year — the 2022 Sylhe
 - **AI:** `@google/generative-ai` v0.24.1 → Gemini 2.5 Flash Lite
 - **Observability:** `@opentelemetry/sdk-node` v0.218.0 → Arize Phoenix
 - **Alerts:** `twilio` v6.0.2 (SMS + WhatsApp)
-- **Voice:** ElevenLabs v2 API (`eleven_multilingual_v2`)
 - **Maps:** `react-leaflet` v5 + CartoDB dark tiles
 - **Charts:** `recharts` v3
 - **HTML parsing:** `node-html-parser` v7 (BWDB scraper)
@@ -127,10 +125,6 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 # AI — Gemini (required)
 GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-
-# Voice — ElevenLabs (optional; server-side only — do NOT use NEXT_PUBLIC_ prefix)
-ELEVENLABS_API_KEY=sk_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-ELEVENLABS_VOICE_ID=XXXXXXXXXXXXXXXXXXXXXXXX
 
 # Alerts — Twilio (optional)
 TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -179,7 +173,7 @@ NEXT_PUBLIC_APP_URL=https://flood-sentinel.devixus.com
 
 4. **OTel trace** — `logPredictionTrace()` emits an OpenInference-tagged span (`openinference.span.kind: "LLM"`, `input.value`, `output.value`, `llm.system: "gemini"`) that the OTLP exporter ships to Arize Phoenix in production.
 
-5. **Alert dispatch** — CRITICAL predictions trigger in parallel: a GitLab issue (signal table + bilingual reasoning + 6-item action checklist), Twilio SMS/WhatsApp to `ALERT_RECIPIENTS`, and an ElevenLabs Bengali voice announcement via the browser.
+5. **Alert dispatch** — CRITICAL predictions trigger in parallel: a GitLab issue (signal table + bilingual reasoning + 6-item action checklist) and Twilio SMS/WhatsApp to `ALERT_RECIPIENTS`.
 
 6. **Persist** — the prediction is written to `flood_predictions` (Supabase), deduplicated by upazila, and visible on `/predictions` within seconds.
 
@@ -202,7 +196,6 @@ NEXT_PUBLIC_APP_URL=https://flood-sentinel.devixus.com
 | `/api/agent` | GET | Latest predictions (`?mode=live` or `?mode=historical`) |
 | `/api/agent` | POST | `{mode:"single"\|"all"\|"historical", targetDate?}` |
 | `/api/agent/evaluate` | GET | Accuracy report vs ground truth events |
-| `/api/voice/synthesize` | POST | `{text}` → audio/mpeg (server-side ElevenLabs proxy) |
 | `/api/mcp/fivetran` | GET/POST | Fivetran MCP tool manifest + execution |
 | `/api/alerts` | GET | Last 20 alerts sent |
 | `/api/alerts/dispatch` | POST | Dispatch alerts for a prediction |

@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { X } from "lucide-react";
 import { playWarningSound, startContinuousSiren, stopSiren } from "@/lib/audio/alarm";
 import { startFaviconAlert, stopFaviconAlert, startTitleAlert, stopTitleAlert } from "@/lib/favicon/alert";
-import { generateVoiceAlert } from "@/lib/audio/voice";
 import { RiverChart } from "@/components/dashboard/RiverChart";
 import { RiskBadge } from "@/components/dashboard/RiskBadge";
 import { AgentLog } from "@/components/dashboard/AgentLog";
@@ -454,7 +453,6 @@ export default function DashboardContent() {
         if (!muted) {
           startContinuousSiren();
           setAlarmActive(true);
-          if (critPred) generateVoiceAlert(critPred);
         }
       } catch {}
     } else if (hasHigh) {

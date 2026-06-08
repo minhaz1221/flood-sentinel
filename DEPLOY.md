@@ -21,7 +21,6 @@ Add all variables in the Vercel dashboard:
 - Settings → Environment Variables
 - Set scope: Production + Preview + Development
 - **Do NOT** add `NEXT_PUBLIC_APP_URL` as localhost — use your production URL
-- **ElevenLabs:** use `ELEVENLABS_API_KEY` (no `NEXT_PUBLIC_` prefix — server-side only)
 
 ### 3. Deploy Settings
 - Root Directory: `/` (default)
@@ -88,7 +87,6 @@ curl "$PROD_URL/api/health"
 | Map not loading | CartoDB tiles are free/keyless — check browser console for CORS |
 | Alerts not sending | Check `ALERT_RECIPIENTS` format: `+8801XXXXXXXXX,+8801XXXXXXXXX` |
 | GitLab incidents fail | Ensure `GITLAB_TOKEN` has `api` scope on the correct project |
-| Voice not playing | Ensure `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` are set (no `NEXT_PUBLIC_` prefix) |
 | Fivetran MCP errors | `FIVETRAN_API_KEY`/`FIVETRAN_API_SECRET` are optional — absence triggers graceful fallback |
 
 ## Environment Variable Reference
@@ -101,10 +99,6 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 # AI — Gemini (required)
 GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-
-# Voice — ElevenLabs (optional; server-side only — do NOT use NEXT_PUBLIC_ prefix)
-ELEVENLABS_API_KEY=sk_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-ELEVENLABS_VOICE_ID=XXXXXXXXXXXXXXXXXXXXXXXX
 
 # Alerts — Twilio (optional)
 TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
