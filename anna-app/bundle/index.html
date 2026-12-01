@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flood Sentinel</title>
+    <link rel="stylesheet" href="./vendor/leaflet.css" />
+    <link rel="stylesheet" href="./app.css" />
+    <script src="./vendor/leaflet.js"></script>
+    <script src="./app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M4 12q6-6 12 0t12 0" /><path d="M4 18q6-6 12 0t12 0" /><path d="M4 24q6-6 12 0t12 0" />
+        </svg>
+        <div>
+          <div class="brand-name">Flood Sentinel</div>
+          <div class="brand-sub" data-i18n="tagline">River-flood early warning · Bangladesh first</div>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab on" data-tab="home" data-i18n="tabHome">Overview</button>
+        <button class="tab" data-tab="check" data-i18n="tabCheck">Check a place</button>
+        <button class="tab" data-tab="prep" data-i18n="tabPrep">Prepare</button>
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="en" class="on">EN</button>
+        <button data-lang="bn">বাংলা</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+      <!-- ───────── HOME / OVERVIEW ───────── -->
+      <section id="tab-home" class="tabpane">
+        <div id="homeCard" class="card home">
+          <div class="home-head">
+            <div>
+              <div class="card-title" data-i18n="homeTitle">My home area</div>
+              <div class="hint" id="homeSub" data-i18n="homeSubNone">Set your home so the app opens with your own risk.</div>
+            </div>
+            <div class="row gap">
+              <button id="homeCheck" class="primary" hidden data-i18n="homeCheck">Check my home</button>
+              <button id="homeSet" class="ghost" data-i18n="homeSet">Set home</button>
+            </div>
+          </div>
+          <div id="homeSummary" class="home-summary" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title" data-i18n="ovTitle">Bangladesh flood-prone upazilas — today's signal</div>
+              <div class="hint" id="ovSub"></div>
+            </div>
+            <button id="ovRefresh" class="ghost" data-i18n="refresh">Refresh</button>
+          </div>
+          <div id="ovMap" class="map" role="img" aria-label="Map of monitored upazilas"></div>
+          <div id="ovGrid" class="ov-grid"></div>
+          <p class="hint" data-i18n="ovNote">Quick signal from the river forecast only (no AI). Tap a place for the full AI assessment.</p>
+        </div>
+
+        <section class="card" id="watchCard" hidden>
+          <div class="card-title" data-i18n="watchTitle">Your watchlist</div>
+          <ul id="watchList" class="watch"></ul>
+        </section>
+
+        <div class="card contacts">
+          <div class="card-title" data-i18n="contactsTitle">Official help & information</div>
+          <ul class="contact-list">
+            <li><b>1090</b> <span data-i18n="c1090">BWDB flood information line (toll-free, Bangla voice)</span></li>
+            <li><b>999</b> <span data-i18n="c999">National emergency service (police, fire, ambulance)</span></li>
+            <li><b>333</b> <span data-i18n="c333">Government information & services helpline</span></li>
+            <li><a href="https://www.ffwc.gov.bd" target="_blank" rel="noopener">ffwc.gov.bd</a> <span data-i18n="cFfwc">Flood Forecasting & Warning Centre — official bulletins</span></li>
+            <li><a href="https://sites.research.google/floods/" target="_blank" rel="noopener">Google Flood Hub</a> <span data-i18n="cHub">Inundation maps for river floods</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ───────── CHECK A PLACE ───────── -->
+      <section id="tab-check" class="tabpane" hidden>
+        <section class="card picker">
+          <label class="lbl" for="q" data-i18n="where">Where do you want to check?</label>
+          <div class="search">
+            <input id="q" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Search any town, district or upazila…" />
+            <ul id="suggest" class="suggest" hidden></ul>
+          </div>
+          <div class="chips" id="chips"></div>
+          <div class="row">
+            <div id="selected" class="selected" data-i18n="noneSelected">No location selected</div>
+            <button id="run" class="primary" disabled data-i18n="assess">Assess flood risk</button>
+          </div>
+          <button id="replay" class="link" data-i18n="replayBtn">▶ Replay the 2022 Sylhet mega-flood (real data)</button>
+        </section>
+
+        <section id="progress" class="card progress" hidden>
+          <ol>
+            <li data-step="river" data-i18n="stepRiver">Reading river discharge forecast (GloFAS)</li>
+            <li data-step="rain" data-i18n="stepRain">Reading rainfall forecast</li>
+            <li data-step="ai" data-i18n="stepAi">AI analysing risk</li>
+          </ol>
+        </section>
+
+        <section id="error" class="card error" hidden></section>
+
+        <section id="result" hidden>
+          <div id="replayBanner" class="card banner" hidden></div>
+          <div id="staleBanner" class="card banner warn" hidden></div>
+
+          <div class="card verdict" id="verdictCard">
+            <div class="verdict-head">
+              <div>
+                <div class="loc" id="rLoc"></div>
+                <div class="asof" id="rAsof"></div>
+              </div>
+              <div class="badge big" id="rBadge"><span class="ico" id="rIco"></span><span id="rLevel"></span></div>
+            </div>
+            <p class="headline" id="rHeadline"></p>
+            <p class="headline alt" id="rHeadlineBn"></p>
+            <p class="peak" id="rPeak"></p>
+          </div>
+
+          <div class="card do">
+            <div class="card-title" data-i18n="doTitle">What to do now</div>
+            <ul id="rDo" class="checks"></ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title" data-i18n="smsTitle">Warn your family & neighbours</div>
+            <p id="rSms" class="sms"></p>
+            <div class="row wrap">
+              <span class="hint" id="rSmsCount"></span>
+              <div class="row gap">
+                <button id="copySms" class="ghost" data-i18n="copy">Copy</button>
+                <a id="waShare" class="ghost btn" target="_blank" rel="noopener" data-i18n="whatsapp">Share on WhatsApp</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" data-i18n="mapTitle">Where this is measured</div>
+            <div id="rMap" class="map small"></div>
+            <p class="hint" id="rMapNote"></p>
+          </div>
+
+          <div class="metrics" id="rMetrics"></div>
+
+          <div class="card">
+            <div class="card-title" data-i18n="chartTitle">River discharge: last 30 days + 14-day forecast</div>
+            <div id="rChart" class="chart"></div>
+            <div class="legend">
+              <span><i class="sw obs"></i><span data-i18n="lgObs">Observed / modelled</span></span>
+              <span><i class="sw fc"></i><span data-i18n="lgFc">Forecast</span></span>
+              <span><i class="sw p90"></i><span data-i18n="lgP90">High-water level (1-yr 90th pct)</span></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" data-i18n="whyTitle">Why this rating</div>
+            <ul id="rWhy" class="bullets"></ul>
+            <details class="how">
+              <summary data-i18n="howTitle">How Flood Sentinel rates risk</summary>
+              <p data-i18n="howBody">We read the 14-day river-discharge forecast from GloFAS (Copernicus) for the main river channel near this place, compare the forecast peak with that river's own last 12 months (median, 90th percentile and maximum), add the 7-day rainfall forecast, and ask the AI to weigh these into one of four levels. The level is guidance, not an official warning.</p>
+            </details>
+          </div>
+
+          <p class="caveat" id="rCaveat"></p>
+          <div class="row end wrap">
+            <button id="setHomeHere" class="ghost" data-i18n="setHomeHere">Make this my home</button>
+            <button id="watch" class="ghost" data-i18n="watchAdd">☆ Add to watchlist</button>
+            <button id="again" class="ghost" data-i18n="again">Re-check</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- ───────── PREPARE ───────── -->
+      <section id="tab-prep" class="tabpane" hidden>
+        <div class="card">
+          <div class="card-title" data-i18n="prepTitle">Flood preparedness checklist</div>
+          <p class="hint" data-i18n="prepSub">Tick what you've done. Your progress is saved.</p>
+          <div id="prepList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="levelsTitle">What the four levels mean</div>
+          <ul id="levelsList" class="levels"></ul>
+        </div>
+      </section>
+
+      <footer class="foot" data-i18n="foot">
+        Data: GloFAS river discharge &amp; weather forecasts via Open-Meteo. Model-based guidance — always follow official BWDB / FFWC and local authority warnings.
+      </footer>
+    </main>
+
+    <!-- home picker dialog -->
+    <div id="homeDlg" class="dlg" hidden>
+      <div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="homeDlgTitle">
+        <div class="card-title" id="homeDlgTitle" data-i18n="homeDlgTitle">Where is your home?</div>
+        <p class="hint" data-i18n="homeDlgSub">Pick a monitored upazila or search any town.</p>
+        <div class="search">
+          <input id="hq" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Search any town, district or upazila…" />
+          <ul id="hsuggest" class="suggest" hidden></ul>
+        </div>
+        <div class="chips" id="hchips"></div>
+        <div class="row end gap">
+          <button id="homeCancel" class="ghost" data-i18n="cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

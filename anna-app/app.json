@@ -1,0 +1,16 @@
+{
+  "name": "Flood Sentinel",
+  "slug": "flood-sentinel",
+  "version": "1.1.0",
+  "tagline": "Flood early warning for Bangladesh — live river & rain forecasts, AI risk report, Bangla alerts",
+  "description": "Flood Sentinel tells you whether a river flood is coming — and what to do about it — in English and Bangla.\n\nOPEN IT AND SEE YOUR RISK\nSet your home area once. Every time you open the app it checks your home automatically and shows a plain verdict: Low risk, Watch, High risk, or Severe — act now. Each level has an icon and words, not just a colour.\n\nTODAY'S SIGNAL FOR 10 FLOOD-PRONE UPAZILAS\nThe Overview shows Sylhet, Sunamganj, Habiganj, Moulvibazar, Netrokona, Kishoreganj, Islampur, Sirajganj, Gaibandha and Kurigram on a map, each rated from the live GloFAS river forecast. Tap any of them — or search any town in the world — for the full assessment.\n\nTHE FULL ASSESSMENT\n• 14-day river-discharge forecast from GloFAS (Copernicus), automatically locked onto the nearest main river channel\n• Forecast peak compared with that river's own last 12 months (median, 90th percentile, maximum)\n• 7-day rainfall forecast and the last 3 days of rain\n• AI weighs it all into one level, with plain-language reasons, the peak window and a household action checklist\n• A ready-to-send Bangla SMS alert (under 160 characters) with one-tap copy and WhatsApp share\n• A map of where the forecast is measured, and a 30-day + 14-day discharge chart\n\nPREPARE\nA before / during / after flood checklist in English and Bangla that remembers what you've done, plus official helplines (1090 BWDB flood line, 999, 333) and links to FFWC bulletins and Google Flood Hub.\n\nWORKS ON A BAD CONNECTION\nYour last results and the overview are saved, so you still see something useful when the data can't load.\n\nREPLAY 2022\nRe-run the analysis as of 14 June 2022 with the real GloFAS record and observed rainfall to see how strong the warning was before the worst Sylhet flood in 120 years.\n\nFlood Sentinel is model-based guidance. Always follow official BWDB / FFWC and local authority warnings.",
+  "category": "utilities",
+  "logo_file": "listing/logo.png",
+  "changelog": "v1.1: overview of all 10 upazilas with a quick river signal, maps, home area with auto-check on open, action-first report, WhatsApp share, saved results when offline, before/during/after preparedness checklist, official helplines, colour-blind-safe risk levels.",
+  "screenshots": [
+    "listing/shot-0-overview.png",
+    "listing/shot-1-verdict.png",
+    "listing/shot-2-replay.png",
+    "listing/shot-3-replay-actions.png"
+  ]
+}

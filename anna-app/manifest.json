@@ -1,0 +1,60 @@
+{
+  "schema": 4,
+  "required_executas": [],
+  "tags": [
+    "flood",
+    "bangladesh",
+    "weather",
+    "disaster-preparedness",
+    "climate",
+    "early-warning"
+  ],
+  "system_prompt_addendum": "Flood Sentinel assesses river-flood risk for any location, with a focus on Bangladesh upazilas, and shows a live overview of 10 flood-prone upazilas. When the user asks about flood risk, river levels, heavy rain, monsoon danger, evacuation or flood preparedness for a place, call open_app_view('main') with payload {\"location\": \"<place name>\"} so the app fetches live river-discharge and rainfall forecasts and produces a bilingual (English/Bangla) risk report with actions and a Bangla SMS alert. If the user asks about the 2022 Sylhet flood, open it with payload {\"mode\": \"replay\"}. If they ask for the general Bangladesh flood situation, open it with no payload.",
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": [
+        "https://flood-api.open-meteo.com",
+        "https://api.open-meteo.com",
+        "https://geocoding-api.open-meteo.com",
+        "https://archive-api.open-meteo.com",
+        "https://server.arcgisonline.com"
+      ]
+    },
+    "form_factors": [
+      "desktop",
+      "mobile"
+    ],
+    "views": [
+      {
+        "name": "main",
+        "title": "Flood Sentinel",
+        "default": true,
+        "default_size": {
+          "w": 1000,
+          "h": 760
+        },
+        "min_size": {
+          "w": 360,
+          "h": 480
+        },
+        "max_size": {
+          "w": 1600,
+          "h": 1200
+        },
+        "single_instance": true,
+        "summary_template": "Flood risk: {location}"
+      }
+    ],
+    "csp_overrides": {},
+    "state_merge": "last_writer_wins"
+  },
+  "dev": {
+    "fixtures": [
+      "fixtures/*.jsonl"
+    ],
+    "seed_storage": {},
+    "user_id": 1
+  }
+}
